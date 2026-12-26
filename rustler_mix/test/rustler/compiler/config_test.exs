@@ -39,4 +39,30 @@ defmodule Rustler.Compiler.ConfigTest do
     assert Path.join(dir, "data[1]/input.bin") in resources
     refute Enum.any?(resources, &String.starts_with?(&1, Path.join(dir, "target")))
   end
+
+  test "external resources of a workspace member list the workspace manifest and lockfile",
+       %{tmp_dir: dir} do
+    File.write!(Path.join(dir, "Cargo.toml"), """
+    [workspace]
+    members = ["native/foo"]
+    resolver = "2"
+    """)
+
+    crate = Path.join(dir, "native/foo")
+    File.mkdir_p!(Path.join(crate, "src"))
+    File.write!(Path.join(crate, "src/lib.rs"), "")
+
+    File.write!(Path.join(crate, "Cargo.toml"), """
+    [package]
+    name = "foo"
+    version = "0.1.0"
+    edition = "2021"
+    """)
+
+    # On Windows, Cargo returns the workspace root with backslashes.
+    resources = Config.from(:foo, [], path: crate).external_resources |> Enum.map(&Path.expand/1)
+
+    assert Path.join(dir, "Cargo.toml") in resources
+    assert Path.join(dir, "Cargo.lock") in resources
+  end
 end
