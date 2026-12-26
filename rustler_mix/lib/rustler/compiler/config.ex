@@ -87,9 +87,14 @@ defmodule Rustler.Compiler.Config do
     packages = Map.fetch!(metadata, "packages")
     crate_spec = get_spec(packages, crate_str)
 
+    # A workspace keeps the lockfile and the build profiles of its members in its root.
+    workspace_files =
+      Enum.map(["Cargo.toml", "Cargo.lock"], &Path.join(metadata["workspace_root"], &1))
+
     packages
     |> gather_local_crates([crate_spec], [crate_path], MapSet.new([crate_str]))
     |> Enum.flat_map(&expand_paths/1)
+    |> Enum.concat(workspace_files)
   end
 
   # The walk never enters the Cargo target. A target can hold a huge tree, and

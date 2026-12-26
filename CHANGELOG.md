@@ -35,6 +35,8 @@ versions.
   `mix compile`
 - Invalid error atoms and panics while encoding error terms now raise
   `:nif_panicked` instead of aborting the BEAM
+- Mix rebuilds a NIF when only the `Cargo.toml` or `Cargo.lock` of its Cargo
+  workspace changed
 
 ## 0.39.0 - 2026-10-12
 
